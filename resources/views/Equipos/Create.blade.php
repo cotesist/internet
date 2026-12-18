@@ -15,47 +15,46 @@
 
             <div class="col-md-6 mb-3">
                 <label for="ip" class="form-label">Dirección IP</label>
-                <input type="text" name="ip" class="form-control" value="{{ old('ip') }}" placeholder="192.168.1.1" required>
+                <input type="text" name="ip" class="form-control" value="{{ old('ip') }}" placeholder="192.168.1.1">
             </div>
 
             <div class="col-md-6 mb-3">
                 <label for="idUra" class="form-label">URA</label>
-                <select name="idUra" class="form-select" required>
+                <select name="idUra" class="form-select">
                     <option value="">Seleccione una URA</option>
                     @foreach($uras as $ura)
-                        <option value="{{ $ura->id }}">{{ $ura->nombre ?? 'URA '.$ura->id }}</option>
+                        <option value="{{ $ura->id }}" {{ old('idUra') == $ura->id ? 'selected' : '' }}>
+                            {{ $ura->nombre ?? 'URA '.$ura->id }}
+                        </option>
                     @endforeach
                 </select>
             </div>
 
             <div class="col-md-6 mb-3">
                 <label for="idServicio" class="form-label">Servicio</label>
-                <select name="idServicio" class="form-select" required>
+                <select name="idServicio" class="form-select">
                     <option value="">Seleccione un Servicio</option>
                     @foreach($servicios as $servicio)
-                        <option value="{{ $servicio->id }}">{{ $servicio->nombre ?? 'Servicio '.$servicio->id }}</option>
+                        <option value="{{ $servicio->id }}" {{ old('idServicio') == $servicio->id ? 'selected' : '' }}>
+                            {{ $servicio->nombre ?? 'Servicio '.$servicio->id }}
+                        </option>
                     @endforeach
                 </select>
             </div>
 
             <div class="col-md-6 mb-3">
+                <label for="passw" class="form-label">Contraseña Acceso (Equipo)</label>
+                <input type="password" name="passw" id="passw" class="form-control" autocomplete="new-password">
+            </div>
+
+            <div class="col-md-3 mb-3">
                 <label for="latitud" class="form-label">Latitud</label>
-                <input type="text" name="latitud" class="form-control" value="{{ old('latitud') }}" required>
+                <input type="text" name="latitud" class="form-control" value="{{ old('latitud') }}">
             </div>
 
-            <div class="col-md-6 mb-3">
+            <div class="col-md-3 mb-3">
                 <label for="longitud" class="form-label">Longitud</label>
-                <input type="text" name="longitud" class="form-control" value="{{ old('longitud') }}" required>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label for="user" class="form-label">Usuario Acceso</label>
-                <input type="text" name="user" class="form-control" value="{{ old('user') }}" required>
-            </div>
-
-            <div class="col-md-6 mb-3">
-                <label for="passw" class="form-label">Contraseña Acceso</label>
-                <input type="password" name="passw" class="form-control" required>
+                <input type="text" name="longitud" class="form-control" value="{{ old('longitud') }}">
             </div>
         </div>
 

@@ -8,7 +8,7 @@ use App\Http\Controllers\LineaController;
 use App\Http\Controllers\ObservacionController;
 use App\Http\Controllers\PlanRController;
 use App\Http\Controllers\PlanWController;
-use App\Http\Controllers\OntController;
+use App\Http\Controllers\PlanTController;
 use App\Http\Controllers\UraController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\PuertoController;
@@ -30,25 +30,30 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/', function () {
         return view('layouts.app');
     })->name('dashboard');
-
+Route::get('reservas/puertos', [ReservaController::class, 'buscarPuertos'])
+    ->name('reservas.puertos');
+    Route::get('reservas/clientes', [ReservaController::class, 'buscarClientes'])
+    ->name('reservas.clientes');
     Route::resource('clientes', ClienteController::class);
     Route::resource('reservas', ReservaController::class);
     Route::resource('lineas', LineaController::class);
-    
+    Route::resource('servicios', ServicioController::class);
+
     Route::resource('observaciones', ObservacionController::class)
         ->parameters(['observaciones' => 'observacion']);
-        
+
     Route::resource('planes_w', PlanWController::class)
         ->parameters(['planes_w' => 'planW']);
-        
+
     Route::resource('planes_r', PlanRController::class)
         ->parameters(['planes_r' => 'planR']);
-        
-    Route::resource('onts', OntController::class);
+
+    Route::resource('planes_t', PlanTController::class)
+        ->parameters(['planes_t' => 'planT']);
+
     Route::resource('uras', UraController::class);
     Route::resource('equipos', EquipoController::class);
     Route::resource('puertos', PuertoController::class);
-    Route::resource('servicios', ServicioController::class);
-    Route::resource('users', UserController::class);
+    // Route::resource('users', UserController::class);
 
 });

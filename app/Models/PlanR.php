@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,12 @@ class PlanR extends Model
     protected $fillable = [
         'nombre',
         'profile',
+        'estado',   // nuevo
+        'filtro',   // nuevo (ej. 'todos' o el nombre de una OLT)
+    ];
+
+    protected $casts = [
+        'estado' => 'integer',
     ];
 
     // Un Plan R tiene muchas Reservas

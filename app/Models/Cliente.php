@@ -17,13 +17,8 @@ class Cliente extends Model
         'nombre',
         'telefono',
         'celular',
-        'idUser'
     ];
 
-    public function user()
-    {
-        return $this->belongsTo(User::class, 'idUser');
-    }
 
     public function reservas()
     {

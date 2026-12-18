@@ -12,119 +12,49 @@
     @endif
 
     <div class="card card-outline card-primary mb-4 shadow-sm">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <h3 class="card-title fw-bold mb-0">Reservas Registradas</h3>
-            
-            <div class="d-flex align-items-center gap-2">
-                <!-- Formulario de Búsqueda -->
-                <form action="{{ route('reservas.index') }}" method="GET" class="d-flex me-2">
-                    <div class="input-group input-group-sm">
-                        <input type="text" name="search" class="form-control" placeholder="Buscar cliente, servicio, plan..." value="{{ request('search') }}">
-                        <button class="btn btn-outline-secondary" type="submit" title="Buscar">
-                            <i class="bi bi-search"></i>
-                        </button>
-                        @if(request('search'))
-                            <a href="{{ route('reservas.index') }}" class="btn btn-outline-danger" title="Limpiar filtro">
-                                <i class="bi bi-x-lg"></i>
-                            </a>
-                        @endif
-                    </div>
-                </form>
-
-                <a href="{{ route('reservas.create') }}" class="btn btn-primary btn-sm">
-                    <i class="bi bi-plus-lg me-1"></i> Nueva Reserva
-                </a>
-            </div>
+        <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <h3 class="card-title fw-bold mb-0">Listado de Reservas</h3>
+            <form id="formBuscar" action="{{ route('reservas.index') }}" method="GET" class="d-flex align-items-center">
+                <div class="input-group input-group-sm">
+                    <input type="text" name="search" id="inputBuscar" class="form-control" autocomplete="off"
+                           placeholder="Buscar por cliente o teléfono..." value="{{ request('search') }}">
+                    <button class="btn btn-outline-secondary" type="submit" title="Buscar">
+                        <i class="bi bi-search"></i>
+                    </button>
+                    <button type="button" id="btnLimpiar" class="btn btn-outline-danger {{ request('search') ? '' : 'd-none' }}" title="Limpiar búsqueda">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                </div>
+            </form>
+            <a href="{{ route('reservas.create') }}" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i> Nueva Reserva
+            </a>
         </div>
-        
+
         <div class="card-body p-0">
-            <!-- Barra de desplazamiento horizontal cuando no quepa en pantalla -->
             <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle mb-0 text-nowrap">
-                    <thead>
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
                         <tr>
-                            <th># ID</th>
                             <th>Cliente</th>
-                            <th>Servicio</th>
-                            <th>Equipo (ONT)</th>
-                            <th>Plan R</th>
-                            <th>Plan W</th>
-                            <th>Estado</th>
-                            <th>Serie</th>
-                            <th>Fibra</th>
-                            <th>TV</th>
-                            <th>Línea</th>
-                            <th>Fecha Reg.</th>
-                            <th>Fecha Update</th>
-                            <th>Fecha Anul.</th>
-                            <th>Usuario</th>
-                            <th class="text-center" style="min-width: 120px;">Acciones</th>
+                            <th>Teléfono</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="cuerpoReservas">
                         @forelse($reservas as $reserva)
                             <tr>
-                                <td><span class="fw-bold">#{{ $reserva->id }}</span></td>
-                                <td>{{ $reserva->cliente->nombre ?? 'ID: '.$reserva->idCliente }}</td>
                                 <td>
-                                    <span class="badge bg-secondary">
-                                        {{ $reserva->servicio->nombre ?? 'Serv #'.$reserva->idServicio }}
-                                    </span>
+                                    <a href="{{ route('reservas.show', $reserva->id) }}" class="fw-bold text-decoration-none">
+                                        {{ $reserva->cliente->nombre ?? 'N/A' }}
+                                    </a>
                                 </td>
-                                <td>
-                                    <span class="badge bg-secondary">
-                                        {{ $reserva->ont->nombre ?? 'Eq #'.$reserva->idEquipo }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="badge bg-secondary">
-                                        {{ $reserva->planR->nombre ?? 'PlanR #'.$reserva->idPlanr }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="badge bg-secondary">
-                                        {{ $reserva->planW->nombre ?? 'PlanW #'.$reserva->idPlanw }}
-                                    </span>
-                                </td>
-                                <td>
-                                    @if($reserva->estado == 1)
-                                        <span class="badge bg-success">Activo ({{ $reserva->estado }})</span>
-                                    @else
-                                        <span class="badge bg-warning text-dark">Estado ({{ $reserva->estado }})</span>
-                                    @endif
-                                </td>
-                                <td><code>{{ $reserva->serie }}</code></td>
-                                <td>{{ $reserva->fibra }}</td>
-                                <td>{{ $reserva->tv }}</td>
-                                <td>{{ $reserva->linea }}</td>
-                                <td><small class="text-muted">{{ $reserva->fecha_registro }}</small></td>
-                                <td><small class="text-muted">{{ $reserva->fecha_update }}</small></td>
-                                <td><small class="text-muted">{{ $reserva->fecha_anulacion }}</small></td>
-                                <td>
-                                    <span class="badge bg-info text-dark">
-                                        <i class="bi bi-person me-1"></i>{{ $reserva->user->nombre ?? $reserva->user->name ?? 'User #'.$reserva->idUser }}
-                                    </span>
-                                </td>
-                                <td class="text-center">
-                                    <div class="btn-group btn-group-sm" role="group">
-                                        <a href="{{ route('reservas.edit', $reserva) }}" class="btn btn-outline-info" title="Editar">
-                                            <i class="bi bi-pencil-square"></i>
-                                        </a>
-                                        <form action="{{ route('reservas.destroy', $reserva) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger" title="Eliminar" onclick="return confirm('¿Eliminar esta reserva?')">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
+                                <td>{{ $reserva->cliente->telefono ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="16" class="text-center py-4 text-muted">
-                                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                                    No se encontraron reservas registradas.
+                                <td colspan="2" class="text-center py-4 text-muted">
+                                    <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
+                                    No hay reservas registradas.
                                 </td>
                             </tr>
                         @endforelse
@@ -133,12 +63,82 @@
             </div>
         </div>
 
-        @if($reservas->hasPages())
-            <div class="card-footer clearfix">
-                <div class="float-end">
-                    {{ $reservas->withQueryString()->links('pagination::bootstrap-5') }}
+        <div id="paginacion">
+            @if($reservas->hasPages())
+                <div class="card-footer border-top clearfix">
+                    <div class="float-end">
+                        {{ $reservas->withQueryString()->links('pagination::bootstrap-5') }}
+                    </div>
                 </div>
-            </div>
-        @endif
+            @endif
+        </div>
     </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form   = document.getElementById('formBuscar');
+        const input  = document.getElementById('inputBuscar');
+        const limpiar = document.getElementById('btnLimpiar');
+        const cuerpo = document.getElementById('cuerpoReservas');
+        const pie    = document.getElementById('paginacion');
+        let espera, controlador;
+
+        async function cargar(url) {
+            if (controlador) controlador.abort();
+            controlador = new AbortController();
+
+            try {
+                const res = await fetch(url, {
+                    headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
+                    signal: controlador.signal
+                });
+                if (!res.ok) return;
+
+                const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+                const nuevoCuerpo = doc.getElementById('cuerpoReservas');
+                const nuevoPie    = doc.getElementById('paginacion');
+                if (!nuevoCuerpo || !nuevoPie) return;
+
+                cuerpo.innerHTML = nuevoCuerpo.innerHTML;
+                pie.innerHTML    = nuevoPie.innerHTML;
+                history.replaceState(null, '', url);
+            } catch (e) {
+                if (e.name !== 'AbortError') console.error(e);
+            }
+        }
+
+        function buscar() {
+            const q = input.value.trim();
+            limpiar.classList.toggle('d-none', q === '');
+            const url = new URL(form.action, window.location.origin);
+            if (q !== '') url.searchParams.set('search', q);
+            cargar(url.toString());
+        }
+
+        input.addEventListener('input', function () {
+            clearTimeout(espera);
+            espera = setTimeout(buscar, 250);
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearTimeout(espera);
+            buscar();
+        });
+
+        limpiar.addEventListener('click', function () {
+            input.value = '';
+            input.focus();
+            buscar();
+        });
+
+        // Paginación sin recargar la página
+        pie.addEventListener('click', function (e) {
+            const enlace = e.target.closest('a.page-link');
+            if (!enlace) return;
+            e.preventDefault();
+            cargar(enlace.href);
+        });
+    });
+    </script>
 @endsection

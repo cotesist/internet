@@ -9,10 +9,9 @@ class ClienteController extends Controller
 {
     public function index(Request $request)
     {
-        // 1. Cargamos la relación del usuario creador
-        $query = Cliente::with('user');
+        $query = Cliente::query();
 
-        // 2. Filtramos si se envía un término de búsqueda
+        // Filtramos si se envía un término de búsqueda
         if ($request->filled('search')) {
             // Convertimos la búsqueda del usuario a minúsculas limpia de espacios
             $search = '%' . mb_strtolower(trim($request->input('search')), 'UTF-8') . '%';
@@ -21,15 +20,11 @@ class ClienteController extends Controller
                 $q->whereRaw('LOWER(nombre) LIKE ?', [$search])
                   ->orWhereRaw('LOWER(telefono) LIKE ?', [$search])
                   ->orWhereRaw('LOWER(celular) LIKE ?', [$search])
-                  ->orWhereRaw('CAST(id AS CHAR) LIKE ?', [$search])
-                  // Búsqueda en la relación con la tabla 'users'
-                  ->orWhereHas('user', function ($qUser) use ($search) {
-                      $qUser->whereRaw('LOWER(nombre) LIKE ?', [$search]);
-                  });
+                  ->orWhereRaw('CAST(id AS CHAR) LIKE ?', [$search]);
             });
         }
 
-        // 3. Ordenamos y paginamos los resultados
+        // Ordenamos y paginamos los resultados
         $clientes = $query->latest('fecha_registro')->paginate(10);
 
         return view('cliente.index', compact('clientes'));
@@ -52,7 +47,6 @@ class ClienteController extends Controller
             'nombre'   => $request->nombre,
             'telefono' => $request->telefono,
             'celular'  => $request->celular,
-            'idUser'   => 8, // Valor por defecto temporal sin autenticación
         ]);
 
         return redirect()->route('clientes.index')->with('success', 'Cliente creado correctamente.');
@@ -71,7 +65,11 @@ class ClienteController extends Controller
             'celular'  => 'nullable|numeric',
         ]);
 
-        $cliente->update($request->all());
+        $cliente->update([
+            'nombre'   => $request->nombre,
+            'telefono' => $request->telefono,
+            'celular'  => $request->celular,
+        ]);
 
         return redirect()->route('clientes.index')->with('success', 'Cliente actualizado correctamente.');
     }

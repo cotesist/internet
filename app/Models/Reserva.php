@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Str;
 
 class Reserva extends Model
 {
+    use HasFactory;
+
     protected $table = 'w_reserva';
 
     const CREATED_AT = 'fecha_registro';
@@ -19,13 +21,21 @@ class Reserva extends Model
         'idEquipo',
         'idPlanr',
         'idPlanw',
+        'idPlant',
         'estado',
         'serie',
         'fibra',
         'tv',
-        'linea',
+        'tel',
+        'mora',
         'fecha_anulacion',
         'idUser'
+    ];
+
+    protected $casts = [
+        'fecha_registro'  => 'datetime',
+        'fecha_update'    => 'datetime',
+        'fecha_anulacion' => 'datetime',
     ];
 
     // --- RELACIONES ---
@@ -40,9 +50,9 @@ class Reserva extends Model
         return $this->belongsTo(Servicio::class, 'idServicio');
     }
 
-    public function ont()
+    public function equipo()
     {
-        return $this->belongsTo(Ont::class, 'idEquipo');
+        return $this->belongsTo(Equipo::class, 'idEquipo');
     }
 
     public function planR()
@@ -53,6 +63,11 @@ class Reserva extends Model
     public function planW()
     {
         return $this->belongsTo(PlanW::class, 'idPlanw');
+    }
+
+    public function planT()
+    {
+        return $this->belongsTo(PlanT::class, 'idPlant');
     }
 
     public function observaciones()
@@ -69,49 +84,25 @@ class Reserva extends Model
     {
         return $this->belongsTo(User::class, 'idUser');
     }
-    public function puertos()
+
+    public function puerto()
     {
-        return $this->hasMany(Puerto::class, 'idReserva');
+        return $this->belongsTo(Puerto::class, 'idPuerto', 'id');
     }
 
-    // --- SCOPE DE BÚSQUEDA ---
-
-    /**
-     * Busca únicamente por las relaciones (Cliente, Servicio, ONT/Equipo, PlanR, PlanW) 
-     * e IDs de forma case-insensitive.
-     */
     public function scopeBuscar(Builder $query, ?string $search): Builder
     {
-        if (empty(trim($search))) {
+        $search = trim((string) $search);
+
+        if ($search === '') {
             return $query;
         }
 
-        $term = '%' . mb_strtolower(trim($search), 'UTF-8') . '%';
+        $like = "%{$search}%";
 
-        return $query->where(function ($q) use ($term) {
-            // Coincidencias por IDs directos de la clave foránea
-            $q->whereRaw('CAST(idCliente AS CHAR) LIKE ?', [$term])
-              ->orWhereRaw('CAST(idServicio AS CHAR) LIKE ?', [$term])
-              ->orWhereRaw('CAST(idEquipo AS CHAR) LIKE ?', [$term])
-              ->orWhereRaw('CAST(idPlanr AS CHAR) LIKE ?', [$term])
-              ->orWhereRaw('CAST(idPlanw AS CHAR) LIKE ?', [$term])
-
-              // Búsqueda en los nombres de las tablas relacionadas
-              ->orWhereHas('cliente', function ($qC) use ($term) {
-                  $qC->whereRaw('LOWER(nombre) LIKE ?', [$term]);
-              })
-              ->orWhereHas('servicio', function ($qS) use ($term) {
-                  $qS->whereRaw('LOWER(nombre) LIKE ?', [$term]);
-              })
-              ->orWhereHas('ont', function ($qE) use ($term) {
-                  $qE->whereRaw('LOWER(nombre) LIKE ?', [$term]);
-              })
-              ->orWhereHas('planR', function ($qPr) use ($term) {
-                  $qPr->whereRaw('LOWER(nombre) LIKE ?', [$term]);
-              })
-              ->orWhereHas('planW', function ($qPw) use ($term) {
-                  $qPw->whereRaw('LOWER(nombre) LIKE ?', [$term]);
-              });
+        return $query->whereHas('cliente', function ($q) use ($like) {
+            $q->whereRaw('LOWER(nombre) LIKE ?', [$like])
+            ->orWhereRaw('LOWER(telefono) LIKE ?', [$like]);
         });
     }
 }

@@ -17,6 +17,7 @@ class PlanRController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->whereRaw('LOWER(nombre) LIKE ?', [$search])
                   ->orWhereRaw('LOWER(profile) LIKE ?', [$search])
+                  ->orWhereRaw('LOWER(filtro) LIKE ?', [$search])
                   ->orWhereRaw('CAST(id AS CHAR) LIKE ?', [$search]);
             });
         }
@@ -33,12 +34,10 @@ class PlanRController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nombre'  => 'required|string|max:250',
-            'profile' => 'required|string|max:250',
-        ]);
+        $data = $request->validate($this->rules());
+        $data['filtro'] = $data['filtro'] ?? 'todos';
 
-        PlanR::create($request->all());
+        PlanR::create($data);
 
         return redirect()->route('planes_r.index')->with('success', 'Plan R creado exitosamente.');
     }
@@ -50,12 +49,10 @@ class PlanRController extends Controller
 
     public function update(Request $request, PlanR $planR)
     {
-        $request->validate([
-            'nombre'  => 'required|string|max:250',
-            'profile' => 'required|string|max:250',
-        ]);
+        $data = $request->validate($this->rules());
+        $data['filtro'] = $data['filtro'] ?? 'todos';
 
-        $planR->update($request->all());
+        $planR->update($data);
 
         return redirect()->route('planes_r.index')->with('success', 'Plan R actualizado exitosamente.');
     }
@@ -63,6 +60,16 @@ class PlanRController extends Controller
     public function destroy(PlanR $planR)
     {
         $planR->delete();
-        return redirect()->route('planes_r.index')->with('success', 'Plan R eliminado.');
+        return redirect()->route('planes_r.index')->with('success', 'Plan R eliminado correctamente.');
+    }
+
+    private function rules(): array
+    {
+        return [
+            'nombre'  => 'required|string|max:255',
+            'profile' => 'required|string|max:255',
+            'estado'  => 'required|integer|in:0,1',
+            'filtro'  => 'nullable|string|max:50',
+        ];
     }
 }

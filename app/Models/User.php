@@ -44,4 +44,8 @@ class User extends Authenticatable
             $this->attributes['password_hash'] = Hash::make($value);
         }
     }
+    public function equipos()
+    {
+        return $this->hasMany(Equipo::class, 'idUser');
+    }
 }

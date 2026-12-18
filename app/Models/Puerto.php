@@ -10,23 +10,26 @@ class Puerto extends Model
     use HasFactory;
 
     protected $table = 'w_puerto';
-    public $timestamps = false; // Desactivar si la tabla no usa created_at/updated_at
+    public $timestamps = false;
+
+    // Valores del enum "estado" en la BD olt
+    public const ESTADOS = ['Libre', 'En_Uso', 'Sin_Fibra', 'Dañado'];
 
     protected $fillable = [
         'idEquipo',
-        'idReserva',
-        'pon',
-        'puerto',
-        'estado',
+        'pon',       
+        'puerto',     
+        'telefono',   
+        'estado',     
     ];
 
-    // Relación con Equipo
     public function equipo()
     {
         return $this->belongsTo(Equipo::class, 'idEquipo');
     }
+
     public function reserva()
     {
-        return $this->belongsTo(Reserva::class, 'idReserva');
+        return $this->hasOne(Reserva::class, 'idPuerto');
     }
 }

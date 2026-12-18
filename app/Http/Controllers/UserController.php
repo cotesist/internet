@@ -9,6 +9,9 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    // Valores del enum tipo_usuario en la BD olt
+    private const TIPOS = ['Root', 'Admin', 'Operador', 'Turno'];
+
     public function index()
     {
         $users = User::paginate(10);
@@ -17,46 +20,46 @@ class UserController extends Controller
 
     public function create()
     {
-        return view('users.create');
+        $tipos = self::TIPOS;
+        return view('users.create', compact('tipos'));
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'nombre'        => 'required|string|max:255',
-            'usuario'       => 'required|string|max:100',
+            'usuario'       => 'required|string|max:255',
             'email'         => 'required|email|max:255|unique:users,email',
             'password_hash' => 'required|string|min:6',
-            'tipo_usuario'  => 'required|in:admin,soporte,turno',
+            'tipo_usuario'  => ['required', Rule::in(self::TIPOS)],
             'isActive'      => 'required|boolean',
         ]);
 
-        User::create($request->all());
+        User::create($data);
 
         return redirect()->route('users.index')->with('success', 'Usuario registrado correctamente.');
     }
 
     public function edit(User $user)
     {
-        return view('users.edit', compact('user'));
+        $tipos = self::TIPOS;
+        return view('users.edit', compact('user', 'tipos'));
     }
 
     public function update(Request $request, User $user)
     {
-        $request->validate([
+        $data = $request->validate([
             'nombre'        => 'required|string|max:255',
-            'usuario'       => 'required|string|max:100',
+            'usuario'       => 'required|string|max:255',
             'email'         => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password_hash' => 'nullable|string|min:6',
-            'tipo_usuario'  => 'required|in:admin,soporte,turno',
+            'tipo_usuario'  => ['required', Rule::in(self::TIPOS)],
             'isActive'      => 'required|boolean',
         ]);
 
-        $data = $request->except('password_hash');
-        
-        // Solo actualiza la contraseña si el campo no fue enviado vacío
-        if ($request->filled('password_hash')) {
-            $data['password_hash'] = $request->password_hash;
+        // Solo actualiza la contraseña si se envió
+        if (empty($data['password_hash'])) {
+            unset($data['password_hash']);
         }
 
         $user->update($data);
@@ -66,8 +69,8 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
-        // Guardar el nombre/usuario que ejecuta el borrado antes del soft delete
-        $user->userDeleted = Auth::user()->usuario ?? 'Sistema';
+        // userDeleted es int en olt: guarda el ID de quien borra (antes guardaba el texto del usuario)
+        $user->userDeleted = Auth::id();
         $user->save();
 
         $user->delete();

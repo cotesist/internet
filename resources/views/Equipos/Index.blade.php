@@ -16,7 +16,7 @@
             <h3 class="card-title fw-bold mb-0">Listado de Equipos</h3>
                 <form action="{{ route('equipos.index') }}" method="GET" class="d-flex align-items-center">
                     <div class="input-group input-group-sm">
-                        <input type="text" name="search" class="form-control" placeholder="Buscar " value="{{ request('search') }}">
+                        <input type="text" name="search" class="form-control" placeholder="Buscar equipo..." value="{{ request('search') }}">
                         <button class="btn btn-outline-secondary" type="submit" title="Buscar">
                             <i class="bi bi-search"></i>
                         </button>
@@ -43,7 +43,7 @@
                             <th>URA</th>
                             <th>Servicio</th>
                             <th>Ubicación (Lat, Long)</th>
-                            <th>Usuario</th>
+                            <th>Usuario Sistema</th>
                             <th style="width: 150px" class="text-center">Acciones</th>
                         </tr>
                     </thead>
@@ -51,8 +51,13 @@
                         @forelse($equipos as $equipo)
                             <tr>
                                 <td><span class="fw-bold">#{{ $equipo->id }}</span></td>
-                                <td>{{ $equipo->nombre }}</td>
-                                <td><code>{{ $equipo->ip }}</code></td>
+                                <td>
+                                    {{ $equipo->nombre }}
+                                    @if($equipo->user)
+                                        <br><small class="text-muted"><i class="bi bi-key me-1"></i>Acceso: {{ $equipo->user }}</small>
+                                    @endif
+                                </td>
+                                <td><code>{{ $equipo->ip ?? 'N/A' }}</code></td>
                                 <td>{{ $equipo->ura->nombre ?? 'N/A' }}</td>
                                 <td>
                                     <span class="badge bg-info text-dark">
@@ -67,7 +72,7 @@
                                 </td>
                                 <td>
                                     <span class="badge bg-secondary">
-                                        {{ $equipo->usuario->nombre ?? $equipo->user ?? 'Sistema' }}
+                                        {{ $equipo->usuario->nombre ?? $equipo->usuario->email ?? 'Sistema' }}
                                     </span>
                                 </td>
                                 <td class="text-center">

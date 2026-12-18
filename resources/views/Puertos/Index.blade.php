@@ -27,9 +27,9 @@
                     @endif
                 </div>
             </form>             
-            <a href="{{ route('puertos.create') }}" class="btn btn-primary btn-sm">
+            {{-- <a href="{{ route('puertos.create') }}" class="btn btn-primary btn-sm">
                 <i class="bi bi-plus-lg me-1"></i> Nuevo Puerto
-            </a>
+            </a> --}}
         </div>
         
         <div class="card-body p-0">
@@ -40,6 +40,7 @@
                             <th style="width: 80px"># ID</th>
                             <th>Equipo</th>
                             <th>Cliente / Reserva</th>
+                            <th>telefono</th>
                             <th>PON</th>
                             <th>Puerto</th>
                             <th>Estado</th>
@@ -65,6 +66,8 @@
                                         <span class="badge bg-secondary">Sin Reserva</span>
                                     @endif
                                 </td>
+                                <td><span class="fw-bold">#{{ $puerto->telefono }}</span></td>
+
                                 <td><code>{{ $puerto->pon }}</code></td>
                                 <td><span class="fw-semibold">{{ $puerto->puerto }}</span></td>
                                 <td>

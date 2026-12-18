@@ -17,6 +17,7 @@ class PlanWController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->whereRaw('LOWER(nombre) LIKE ?', [$search])
                   ->orWhereRaw('LOWER(profile) LIKE ?', [$search])
+                  ->orWhereRaw('LOWER(filtro) LIKE ?', [$search])
                   ->orWhereRaw('CAST(id AS CHAR) LIKE ?', [$search]);
             });
         }
@@ -33,14 +34,10 @@ class PlanWController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'nombre'         => 'required|string|max:250',
-            'profile'        => 'required|string|max:250',
-            'velocidad_up'   => 'required|numeric|min:0',
-            'velocidad_down' => 'required|numeric|min:0',
-        ]);
+        $data = $request->validate($this->rules());
+        $data['filtro'] = $data['filtro'] ?? 'todos';
 
-        PlanW::create($request->all());
+        PlanW::create($data);
 
         return redirect()->route('planes_w.index')->with('success', 'Plan W creado exitosamente.');
     }
@@ -52,14 +49,10 @@ class PlanWController extends Controller
 
     public function update(Request $request, PlanW $planW)
     {
-        $request->validate([
-            'nombre'         => 'required|string|max:250',
-            'profile'        => 'required|string|max:250',
-            'velocidad_up'   => 'required|numeric|min:0',
-            'velocidad_down' => 'required|numeric|min:0',
-        ]);
+        $data = $request->validate($this->rules());
+        $data['filtro'] = $data['filtro'] ?? 'todos';
 
-        $planW->update($request->all());
+        $planW->update($data);
 
         return redirect()->route('planes_w.index')->with('success', 'Plan W actualizado exitosamente.');
     }
@@ -67,6 +60,16 @@ class PlanWController extends Controller
     public function destroy(PlanW $planW)
     {
         $planW->delete();
-        return redirect()->route('planes_w.index')->with('success', 'Plan W eliminado.');
+        return redirect()->route('planes_w.index')->with('success', 'Plan W eliminado correctamente.');
+    }
+
+    private function rules(): array
+    {
+        return [
+            'nombre'  => 'required|string|max:255',
+            'profile' => 'required|string|max:255',
+            'estado'  => 'required|integer|in:0,1',
+            'filtro'  => 'nullable|string|max:50',
+        ];
     }
 }

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,11 +12,16 @@ class PlanW extends Model
     protected $table = 'w_plan_w';
     public $timestamps = false;
 
+    // Se quitaron velocidad_up y velocidad_down (ya no existen en olt)
     protected $fillable = [
         'nombre',
         'profile',
-        'velocidad_up',
-        'velocidad_down',
+        'estado',   // nuevo
+        'filtro',   // nuevo
+    ];
+
+    protected $casts = [
+        'estado' => 'integer',
     ];
 
     // Un Plan W puede estar en muchas Reservas

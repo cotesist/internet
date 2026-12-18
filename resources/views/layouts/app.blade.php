@@ -80,14 +80,14 @@
                         </li>
 
                         <!-- Opción Líneas -->
-                        <li class="nav-item">
+                        {{-- <li class="nav-item">
                             <a href="{{ route('lineas.index') }}" class="nav-link {{ request()->routeIs('lineas.*') ? 'active' : '' }}">
                                 <i class="nav-icon bi bi-telephone"></i>
                                 <p>Líneas</p>
                             </a>
-                        </li>
+                        </li> --}}
 
-                        <!-- Opción Observaciones -->
+                        {{-- <!-- Opción Observaciones -->
                         <li class="nav-item">
                             <a href="{{ route('observaciones.index') }}" class="nav-link {{ request()->routeIs('observaciones.*') ? 'active' : '' }}">
                                 <i class="nav-icon bi bi-chat-left-text"></i>
@@ -111,41 +111,57 @@
                             </a>
                         </li>
 
-                        <!-- Enlace a Equipos ONT -->
+                        <!-- Enlace a plan t -->
                         <li class="nav-item">
-                            <a href="{{ route('onts.index') }}" class="nav-link {{ request()->routeIs('onts.*') ? 'active' : '' }}">
-                                <i class="nav-icon bi bi-modem"></i>
-                                <p>Equipos ONT</p>
+                            <a href="{{ route('planes_t.index') }}" class="nav-link {{ request()->routeIs('planes_t.*') ? 'active' : '' }}">
+                                <i class="nav-icon bi bi-journal-bookmark"></i>
+                                <p>Planes T</p>
                             </a>
-                        </li>
+                        </li> --}}
 
-                        <li class="nav-item">
-                            <a href="{{ route('uras.index') }}" class="nav-link {{ request()->routeIs('uras.*') ? 'active' : '' }}">
-                                <i class="nav-icon bi bi-building"></i>
-                                <p>URA</p>
-                            </a>
-                        </li>
+                       @php
+    $infraActive = request()->routeIs('uras.*', 'equipos.*', 'puertos.*', 'servicios.*');
+@endphp
 
-                        <li class="nav-item">
-                            <a href="{{ route('equipos.index') }}" class="nav-link {{ request()->routeIs('equipos.*') ? 'active' : '' }}">
-                                <i class="nav-icon bi bi-cpu-fill"></i>
-                                <p>Equipos</p>
-                            </a>
-                        </li>
+<li class="nav-item {{ $infraActive ? 'menu-open' : '' }}">
+    <a href="#" class="nav-link {{ $infraActive ? 'active' : '' }}">
+        <i class="nav-icon bi bi-diagram-3-fill"></i>
+        <p>
+            Configuracion
+            <i class="nav-arrow bi bi-chevron-right"></i>
+        </p>
+    </a>
 
-                        <li class="nav-item">
-                            <a href="{{ route('puertos.index') }}" class="nav-link {{ request()->routeIs('puertos.*') ? 'active' : '' }}">
-                                <i class="nav-icon bi bi-ethernet"></i>
-                                <p>Puertos</p>
-                            </a>
-                        </li>
+    <ul class="nav nav-treeview">
+        <li class="nav-item">
+            <a href="{{ route('uras.index') }}" class="nav-link {{ request()->routeIs('uras.*') ? 'active' : '' }}">
+                <i class="nav-icon bi bi-building"></i>
+                <p>URA</p>
+            </a>
+        </li>
 
-                        <li class="nav-item">
-                            <a href="{{ route('servicios.index') }}" class="nav-link {{ request()->routeIs('servicios.*') ? 'active' : '' }}">
-                                <i class="nav-icon bi bi-gear-fill"></i>
-                                <p>Servicios</p>
-                            </a>
-                        </li>
+        <li class="nav-item">
+            <a href="{{ route('equipos.index') }}" class="nav-link {{ request()->routeIs('equipos.*') ? 'active' : '' }}">
+                <i class="nav-icon bi bi-cpu-fill"></i>
+                <p>Equipos</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ route('puertos.index') }}" class="nav-link {{ request()->routeIs('puertos.*') ? 'active' : '' }}">
+                <i class="nav-icon bi bi-ethernet"></i>
+                <p>Puertos</p>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="{{ route('servicios.index') }}" class="nav-link {{ request()->routeIs('servicios.*') ? 'active' : '' }}">
+                <i class="nav-icon bi bi-gear-fill"></i>
+                <p>Servicios</p>
+            </a>
+        </li>
+    </ul>
+</li>
 
                         <li class="nav-header">CUENTA</li>
 
